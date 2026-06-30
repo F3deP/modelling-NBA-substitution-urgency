@@ -26,12 +26,10 @@ from coachgen.model import (
     train_coach_general_all_periods,
 )
 
-# ── Loss configuration (tofix_v2 placeholders; overridden by best_params.json) ──
+# ── Loss configuration (placeholders; overridden by best_params.json when present) ──
 DEFAULTS = dict(
-    gamma_to=2.04, gamma_sub=1.51,
-    to_task_weight=1.07, sub_task_weight=1.0,
-    to_class0_weight=None, sub_class0_weight=None,
-    label_smoothing=0.10, lr=0.00298,
+    gamma_sub=1.51, sub_class0_weight=None,
+    label_smoothing=0.05, lr=0.0023,
 )
 
 
@@ -44,14 +42,12 @@ def load_best_params(params):
     with open(path) as f:
         bp = json.load(f)
     out = dict(params)
-    for k in ("gamma_to", "gamma_sub", "to_task_weight", "lr",
-              "label_smoothing", "to_class0_weight"):
+    for k in ("gamma_sub", "lr", "label_smoothing"):
         if k in bp:
             out[k] = bp[k]
     print(f"[train] loaded search params from {path}:")
-    print(f"    gamma_to={out['gamma_to']:.3f} gamma_sub={out['gamma_sub']:.3f} "
-          f"to_task_w={out['to_task_weight']:.3f} lr={out['lr']:.6f} "
-          f"ls={out['label_smoothing']:.4f} to_class0={out['to_class0_weight']!r}")
+    print(f"    gamma_sub={out['gamma_sub']:.3f} lr={out['lr']:.6f} "
+          f"ls={out['label_smoothing']:.4f}")
     return out
 
 
@@ -94,9 +90,7 @@ def main():
             data_folder=data_folder, periods=periods,
             emb_dim=args.emb_dim, epochs=args.epochs, batch_size=args.batch_size,
             lr=params["lr"], hidden_size=args.hidden_size, patience=args.patience,
-            gamma_to=params["gamma_to"], gamma_sub=params["gamma_sub"],
-            to_task_weight=params["to_task_weight"], sub_task_weight=params["sub_task_weight"],
-            to_class0_weight=params["to_class0_weight"], sub_class0_weight=params["sub_class0_weight"],
+            gamma_sub=params["gamma_sub"], sub_class0_weight=params["sub_class0_weight"],
             label_smoothing=params["label_smoothing"],
             output_dir=output_dir, run_name=args.run_name,
         )

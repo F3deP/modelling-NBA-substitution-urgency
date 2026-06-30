@@ -4,19 +4,24 @@ Guidance for Claude Code working in this repository. Read this before making cha
 
 ## What this project is
 
-Real-time prediction of NBA **coach decisions** — *"will this coach call a timeout or
-make a substitution in the next ~60 s?"* — answered every 5 s from play-by-play data,
-forming an **urgency curve** over a game.
+Real-time prediction of NBA **substitutions** — *"will this coach make a substitution in
+the next ~60 s?"* — answered every 5 s from play-by-play data, forming an **urgency curve**
+over a game.
+
+> **Single-task (subs only).** The model originally predicted timeouts *and* substitutions,
+> but timeouts were hard to learn (TO precision ≤0.18) while subs worked well. We dropped the
+> timeout *prediction* task to specialise on subs. Timeout *counts stay as input features*
+> (feats 2 & 8) — coaches often sub during a timeout, so they help. See CHANGELOG.
 
 The model is **Coach-General**: a single GRU backbone trained across all
 teams/coaches/seasons, with a learned **per-coach embedding** injected at the GRU seed.
 One backbone learns league-wide coaching dynamics; the embedding personalises per coach
 (it follows the coach, not the team — a coach who changes team keeps one embedding id).
 
-The central difficulty is **extreme class imbalance** (per 5-s block: TO ~0.67%,
-Sub ~2.15%). A naive classifier collapses to "never". Every design choice exists to beat
-this: focal loss, per-horizon inverse-frequency class weights, multi-horizon heads, and a
-coarse→fine cascade at inference.
+The central difficulty is **class imbalance** (per 5-s block: Sub ~2.15% positive). A naive
+classifier collapses to "never". Every design choice exists to beat this: focal loss,
+per-horizon inverse-frequency class weights, multi-horizon heads, and a coarse→fine cascade
+at inference.
 
 This repo was extracted from a larger, disordered research folder to contain **only** the
 Coach-General model, cleanly packaged.
@@ -77,6 +82,11 @@ CoachGeneral/
 - **11 GRU inputs** assembled in `CoachHorizonDataset._build_cache`: stored feats
   `[0,1,2,3,5,6,7,8,9]` + `time_in_period` (0→1 over 143 blocks) + `score_momentum`
   (delta_score[t] − delta_score[t−6]). Feat 4 is the static carrier, not a per-block input.
+  **Timeout counts (feats 2 & 8) remain inputs** even though TO is no longer a target.
+- **Output / target: substitutions only.** The dataset builds sub horizon targets; the model
+  has only `subs_heads`. `CoachHorizonDataset.__getitem__` → 6-tuple
+  `(x, sc, sub_targets, mask, length, idx)`; `CoachGeneralDataset` → 7-tuple (coach_idx after
+  sc). `CoachGeneralGRU.forward` → `(sub_logits, h_n)`.
 - **Static context (4-D)** seeds `h_0` via `Linear(4 + emb_dim → 64)` together with the coach embedding.
 - **Coach attribution** is **hand-curated** (`data/coaches.py`) at team-season granularity;
   play-by-play has no coach identity and every automated source failed. Mid-season changes
@@ -136,19 +146,24 @@ E731 etc. in `pyproject.toml`). Do **not** run `ruff format` across the inherite
 write new code cleanly within 100 cols. CI (`.github/workflows/ci.yml`) runs lint + unit
 tests on 3.10–3.12. See `CONTRIBUTING.md` for the full policy and PR checklist.
 
-## Current state (carried over from the source project)
+## Current state
 
-- Active run tag: **`tofix_v2`** (loss search best). Weights for Q1–Q4 ship in
-  `outputs/saved_models/coach_general/`.
+- Active run tag: **`subonly_v1`** (single-task subs). Weights for Q1–Q4 in
+  `outputs/saved_models/coach_general/`. The old dual-task `tofix_v2` weights remain on disk
+  as a baseline but are a **different architecture** (they have timeout heads) and are NOT
+  loadable by the current model.
 - Environment is **CPU-only**; training is feasible (small GRU, ~3690 games × 2).
-- Best metrics at extraction (primary head, validation): TO F1 ≈ 0.20–0.31 (Q4 leads),
-  Sub F1 ≈ 0.58–0.64. TO precision is still low (≤0.18) — the open problem is squeezing
-  more TO signal without collapsing.
+- Dual-task baseline (tofix_v2) best primary-head **Sub F1**: Q1 0.624, Q2 0.636, Q3 0.603,
+  Q4 0.579. The sub-only run is measured against these (see CHANGELOG for results).
+- `viz/presentation.py` / `scripts/presentation.py` still target the dual-task model and are
+  **gated off** until ported to sub-only (TODO in the module).
 
 ## Gotchas
 
-- The dataset's `__getitem__` returns an **8-tuple** for the coach-general dataset
-  (coach_idx inserted after static_context); the base `CoachHorizonDataset` returns 7.
+- Tuple arity (sub-only): `CoachHorizonDataset.__getitem__` → **6-tuple**, `CoachGeneralDataset`
+  → **7-tuple** (coach_idx after static_context). `CoachGeneralGRU.forward` → **2-tuple**
+  `(sub_logits, h_n)`. `MultiHorizonLoss(sub_logits_list, sub_targets, mask)`; metrics use
+  `sub_*` keys only.
 - `search/optuna_search.py` builds the shared Q3 dataset at **import time** — import it
   only when actually running a search (the script does this), not in light smoke tests.
 - The cascade requires exactly **3 horizon heads**.

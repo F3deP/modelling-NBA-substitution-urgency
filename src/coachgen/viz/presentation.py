@@ -1,6 +1,10 @@
 """
 viz.presentation — self-contained CoachGeneral presentation folder.
 
+TODO(sub-only): this module still targets the dual-task (timeout + substitution) model — it
+references timeout heads and the model's old 3-value forward return. It must be ported to the
+substitutions-only model before scripts/presentation.py is re-enabled (currently gated off).
+
 Creates  outputs/presentation/CoachGeneral/  with four sub-folders:
   Data/     — tensor structure (10 features), feature table, positive rates
   Model/    — updated architecture + corrected training-flow schematic

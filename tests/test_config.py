@@ -19,5 +19,5 @@ def test_paths_anchored_under_project_root():
 
 
 def test_default_run_identity():
-    assert config.DEFAULT_RUN_NAME == "tofix_v2"
+    assert config.DEFAULT_RUN_NAME == "subonly_v1"
     assert tuple(config.DEFAULT_PERIODS) == (0, 1, 2, 3)

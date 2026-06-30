@@ -14,6 +14,9 @@ venv/
 .coverage
 htmlcov/
 
+# Scratch training/run logs
+outputs/*.log
+
 # Data + model artifacts
 data/raw/
 outputs/diagnostics/

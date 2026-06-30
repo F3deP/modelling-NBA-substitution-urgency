@@ -33,7 +33,9 @@ SAVED_MODELS_DIR = OUTPUTS_DIR / "saved_models"
 SEARCH_DIR    = OUTPUTS_DIR / "search_results"
 
 # ── Default run identity ─────────────────────────────────────────────────────
-# The trained weights shipped with the repo use this run tag:
+# The active (single-task, subs-only) run tag. Weights:
 #   outputs/saved_models/coach_general/coach_general_<RUN_NAME>_period_{0-3}.pt
-DEFAULT_RUN_NAME = "tofix_v2"
+# (The earlier dual-task tofix_v2 weights are a different architecture and are not loadable
+#  by the current sub-only model — they remain on disk only as a historical baseline.)
+DEFAULT_RUN_NAME = "subonly_v1"
 DEFAULT_PERIODS  = (0, 1, 2, 3)   # Q1-Q4

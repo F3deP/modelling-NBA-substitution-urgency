@@ -1,9 +1,13 @@
-# Coach-General — predicting NBA coach decisions
+# Coach-General — predicting NBA substitutions
 
-Real-time prediction of NBA **timeouts** and **substitutions** from play-by-play data.
-Each game is encoded as a fixed-resolution time series (one block every 5 s) and read by a
-recurrent model that emits, every 5 s, the probability that the coach calls a timeout or
-makes a substitution within the next ~60 s — an **urgency curve** over the game.
+Real-time prediction of NBA **substitutions** from play-by-play data. Each game is encoded as
+a fixed-resolution time series (one block every 5 s) and read by a recurrent model that emits,
+every 5 s, the probability that the coach makes a substitution within the next ~60 s — an
+**urgency curve** over the game.
+
+> **Single-task.** The model originally predicted timeouts as well, but timeouts proved hard
+> to learn while substitutions worked well, so the model now specialises on subs. Timeout
+> counts remain as *input features* (they help predict subs).
 
 The model is a single GRU backbone trained across all teams/coaches/seasons, with a learned
 **per-coach embedding** at the GRU seed: one network for league-wide coaching dynamics,

@@ -30,16 +30,15 @@ def test_load_and_forward_real_model():
         str(DATA_DIR), 0, output_dir=str(OUTPUTS_DIR), run_name=DEFAULT_RUN_NAME)
     assert len(vidx) > 0
 
-    x, sc, cidx, to_t, sub_t, mask, length, _ = ds[vidx[0]]
+    x, sc, cidx, sub_t, mask, length, _ = ds[vidx[0]]
     with torch.no_grad():
-        to_ll, sub_ll, _ = model(
+        sub_ll, _ = model(
             x.unsqueeze(0).float(), torch.tensor([length]),
             sc.unsqueeze(0).float(), cidx.unsqueeze(0))
-    assert len(to_ll) == 3
-    blen = to_ll[0].size(1)
+    assert len(sub_ll) == 3
+    blen = sub_ll[0].size(1)
     m = compute_horizon_metrics_multi(
-        to_ll, sub_ll, to_t[:blen].unsqueeze(0),
-        sub_t[:blen].unsqueeze(0), mask[:blen].unsqueeze(0))
+        sub_ll, sub_t[:blen].unsqueeze(0), mask[:blen].unsqueeze(0))
     # Sanity: every metric is a valid score in [0, 1].
     for k, v in m.items():
         assert 0.0 <= v <= 1.0, f"{k}={v} out of range"

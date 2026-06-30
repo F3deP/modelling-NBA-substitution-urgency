@@ -20,8 +20,8 @@ class CoachGeneralDataset(CoachHorizonDataset):
     CoachHorizonDataset over the POOLED multi-season tensor, plus a coach embedding
     index per sequence (home-coach for team slot 0, away-coach for slot 1).
 
-    __getitem__ returns an 8-tuple (adds coach_idx after static_context):
-        x, static_context, coach_idx, to_targets, sub_targets, y_mask, length, idx
+    __getitem__ returns a 7-tuple (adds coach_idx after static_context):
+        x, static_context, coach_idx, sub_targets, y_mask, length, idx
     """
 
     def __init__(self, data_folder, period_idx, horizons=None,
@@ -56,8 +56,8 @@ class CoachGeneralDataset(CoachHorizonDataset):
               f"{n_unknown} UNKNOWN")
 
     def __getitem__(self, idx):
-        x, sc, to_t, sub_t, y_mask, length, i = super().__getitem__(idx)
-        return x, sc, self.coach_indices[idx], to_t, sub_t, y_mask, length, i
+        x, sc, sub_t, y_mask, length, i = super().__getitem__(idx)
+        return x, sc, self.coach_indices[idx], sub_t, y_mask, length, i
 
 
 def load_coach_index(data_folder):

@@ -1,11 +1,10 @@
 """
 core.cascade — generic 3-head cascade primitives.
 
-``cascade_inference`` is the pyramid filter (long head gates medium gates short);
-``split_val_tune_test`` splits a validation Subset chronologically so cascade
-thresholds are SELECTED on a different set than they are REPORTED on (leakage fix).
-Both are extracted unchanged from Model2.py. The coach-general-specific cascade
-driver (tuning grid, evaluation, funnel plots) lives in ``model.cascade_infer``.
+``cascade_alarm`` is the pyramid filter (long head gates medium gates short) for one task;
+``split_val_tune_test`` splits a validation Subset chronologically so cascade thresholds are
+SELECTED on a different set than they are REPORTED on (leakage fix). The substitution-specific
+cascade driver (tuning grid, evaluation, funnel plots) lives in ``model.cascade_infer``.
 """
 
 import torch.nn.functional as F
@@ -41,31 +40,24 @@ def split_val_tune_test(val_dataset, tune_frac=0.5, min_each=2):
     return val_tune, val_test
 
 
-def cascade_inference(to_logits_list, sub_logits_list, thresholds=(0.3, 0.4, 0.5)):
+def cascade_alarm(logits_list, thresholds=(0.3, 0.4, 0.5)):
     """
-    Pyramid cascade filter: H=24 gates H=12, which gates H=3.
+    Pyramid cascade filter for one task: H=24 gates H=12, which gates H=3.
 
     For horizons=[3, 12, 24]:
-        to_logits_list[0] = H=3  (short)
-        to_logits_list[1] = H=12 (medium / primary)
-        to_logits_list[2] = H=24 (long)
+        logits_list[0] = H=3  (short)
+        logits_list[1] = H=12 (medium / primary)
+        logits_list[2] = H=24 (long)
 
     Args:
-        to_logits_list  : list of 3 tensors, each [B, S, 2]
-        sub_logits_list : same
-        thresholds      : (θ_long, θ_med, θ_short)
+        logits_list : list of 3 tensors, each [B, S, 2]
+        thresholds  : (θ_long, θ_med, θ_short)
 
     Returns:
-        to_alarm  : BoolTensor [B, S]
-        sub_alarm : BoolTensor [B, S]
+        alarm : BoolTensor [B, S]  — fires only where all three gates pass
     """
-    if len(to_logits_list) != 3:
-        raise ValueError("cascade_inference requires exactly 3 heads (len(horizons)==3)")
+    if len(logits_list) != 3:
+        raise ValueError("cascade_alarm requires exactly 3 heads (len(horizons)==3)")
     theta_L, theta_M, theta_S = thresholds
-
-    p_to  = [F.softmax(l, dim=-1)[..., 1] for l in to_logits_list]
-    p_sub = [F.softmax(l, dim=-1)[..., 1] for l in sub_logits_list]
-
-    to_alarm  = (p_to[2]  > theta_L) & (p_to[1]  > theta_M) & (p_to[0]  > theta_S)
-    sub_alarm = (p_sub[2] > theta_L) & (p_sub[1] > theta_M) & (p_sub[0] > theta_S)
-    return to_alarm, sub_alarm
+    p = [F.softmax(l, dim=-1)[..., 1] for l in logits_list]
+    return (p[2] > theta_L) & (p[1] > theta_M) & (p[0] > theta_S)
