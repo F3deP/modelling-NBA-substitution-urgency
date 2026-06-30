@@ -1,0 +1,18 @@
+# Core modelling
+torch>=2.2
+numpy>=1.26
+
+# Data pipeline
+pandas>=2.0
+pyarrow>=14.0          # parquet engine for processed_actions.parquet
+tqdm>=4.66
+
+# Scraping (only needed for scripts/scrape.py + prepare_data.py)
+requests>=2.31
+nba_api>=1.4
+
+# Hyperparameter search (only needed for scripts/search.py)
+optuna>=3.5
+
+# Plots / presentation
+matplotlib>=3.8

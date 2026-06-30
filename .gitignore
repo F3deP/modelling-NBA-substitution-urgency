@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Data + model artifacts
+data/raw/
+outputs/diagnostics/
+outputs/validation_plots/
+outputs/presentation/
+outputs/search_results/*.db
+
+# The pooled tensors are large (season_data.pt is ~122 MB, over GitHub's 100 MB limit)
+# and fully regenerable via scripts/prepare_data.py — keep them out of git. The small
+# JSON side-files (manifest/game_meta/coach_index/norm_stats) stay tracked so the data
+# spec is visible. If you want the tensors versioned, use Git LFS for *.pt.
+data/game_results_multi4/*.pt
+
+# Trained weights + best_params.json ARE tracked so a fresh clone can run inference
+# (scripts/train.py --no-train). But only the ACTIVE run (tofix_v2) goes in git — the
+# older experimental run tags stay on disk, untracked, to keep the repo clean.
+outputs/saved_models/coach_general/*
+!outputs/saved_models/coach_general/coach_general_tofix_v2_period_*.pt
+!outputs/saved_models/coach_general/history_tofix_v2_period_*.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

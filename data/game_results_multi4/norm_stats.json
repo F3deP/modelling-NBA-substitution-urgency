@@ -1,0 +1,7 @@
+{
+  "score_mean": 0.0,
+  "score_std": 11.79168054320006,
+  "train_cutoff": 2952,
+  "n_games": 3690,
+  "split": "date_chronological_first_0.80"
+}

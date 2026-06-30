@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coachgen"
+version = "0.1.0"
+description = "NBA Coach-General model: real-time timeout/substitution urgency from play-by-play."
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "numpy>=1.26",
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+    "tqdm>=4.66",
+    "requests>=2.31",
+    "nba_api>=1.4",
+    "optuna>=3.5",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+    "pre-commit>=3.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# no packaged data; tensors live in data/ outside the import tree
+
+# ── Tests ─────────────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+minversion = "8.0"
+pythonpath = ["src"]            # import coachgen without installing
+testpaths = ["tests"]
+addopts = "-ra -q --strict-markers"
+markers = [
+    "weights: integration tests that need the shipped tensor + trained weights (deselect with -m 'not weights')",
+]
+
+# ── Lint / format ─────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "scripts", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E501",   # line length: the ported plotting code has intentionally dense lines
+    "E741",   # ambiguous names (l, etc.) used in math-y helpers
+    "E402",   # module-level import after sys.path setup in scripts/conftest
+    "E701",   # compound `if x: return` — deliberate terse style in plotting code
+    "E702",   # `a; b` one-liners — deliberate terse style in training/plotting loops
+    "E731",   # lambda assignment — a couple of small inline helpers
+    "B007",   # loop control var not used in body (common in plotting loops)
+    "B905",   # zip() without strict= (equal-length zips in data/plot code)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/coachgen/viz/presentation.py" = ["E2", "E7", "F841"]  # inherited figure code: spacing/locals
+"scripts/*.py" = ["F401"]                                   # _bootstrap imported for side effects
+"tests/*.py" = ["F401"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["coachgen"]
