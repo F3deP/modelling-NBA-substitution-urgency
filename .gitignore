@@ -31,11 +31,11 @@ outputs/search_results/*.db
 data/game_results_multi4/*.pt
 
 # Trained weights + best_params.json ARE tracked so a fresh clone can run inference
-# (scripts/train.py --no-train). But only the ACTIVE run (tofix_v2) goes in git — the
-# older experimental run tags stay on disk, untracked, to keep the repo clean.
+# (scripts/train.py --no-train). Only the ACTIVE run (subonly_v1) goes in git — the older
+# experimental run tags (incl. the dual-task tofix_v2 baseline) stay on disk, untracked.
 outputs/saved_models/coach_general/*
-!outputs/saved_models/coach_general/coach_general_tofix_v2_period_*.pt
-!outputs/saved_models/coach_general/history_tofix_v2_period_*.json
+!outputs/saved_models/coach_general/coach_general_subonly_v1_period_*.pt
+!outputs/saved_models/coach_general/history_subonly_v1_period_*.json
 
 # OS / editor
 .DS_Store
