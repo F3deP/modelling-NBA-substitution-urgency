@@ -5,8 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "coachgen"
 version = "0.1.0"
-description = "NBA Coach-General model: real-time timeout/substitution urgency from play-by-play."
+description = "NBA Coach-General model: real-time substitution urgency from play-by-play."
+readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Federico Picone", email = "federicopicone03@gmail.com" }]
 dependencies = [
     "torch>=2.2",
     "numpy>=1.26",
